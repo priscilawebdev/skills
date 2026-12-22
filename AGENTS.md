@@ -11,3 +11,7 @@
 # Pull requests
 
 - Push only to PRs I authored, or when I explicitly say to push. Otherwise, on anyone else's PR, suggest changes as inline comments. If a hook blocks a push, stop and tell me.
+
+# Finishing code changes
+
+- When the code works, run the `deslop` skill (from pstack) on the branch diff as the last step, then rerun the checks. If it isn't available, say so. Skip it when no code changed, such as when reviewing someone else's PR.
