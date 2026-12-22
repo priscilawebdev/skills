@@ -55,5 +55,16 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "pstack@open-pstack": true
+  },
+  "extraKnownMarketplaces": {
+    "open-pstack": {
+      "source": {
+        "source": "github",
+        "repo": "ericlitman/open-pstack"
+      }
+    }
   }
 }
