@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""PreToolUse hook: ask before `git push` to a branch with an open PR someone else authored.
+"""PreToolUse hook: ask before pushing to someone else's open PR, or force-pushing to any open PR.
 
 Such a push needs the user's explicit OK, so the hook returns an "ask" decision and
 the user confirms it. Exit 2 blocks and shows stderr to the agent: that happens when
@@ -83,7 +83,7 @@ def is_branch(cwd, name):
     )
 
 
-def check_branch(owner, name, branch):
+def check_branch(owner, name, branch, forced):
     if "$" in branch or "`" in branch or "*" in branch:
         block(f"can't resolve the branch {branch!r}. Rerun with a literal branch name.")
     try:
@@ -102,16 +102,20 @@ def check_branch(owner, name, branch):
         if not pr["viewerDidAuthor"]:
             author = (pr["author"] or {}).get("login", "unknown")
             needs_ok.append(f"{pr['url']} was authored by {author}, not you. Push to it anyway?")
+        elif forced:
+            needs_ok.append(f"{pr['url']} is open. Force-push to it instead of merging the default branch in?")
 
 
 def check_push(cwd, args, branch):
-    remote, positional, i = None, [], 0
+    remote, positional, forced, i = None, [], False, 0
     while i < len(args):
         arg = args[i]
         if arg in ("-n", "--dry-run"):
             return
         if arg in ("--all", "--mirror", "--branches"):
             block(f"`{arg}` pushes many branches at once. Name the branch to push.")
+        if re.match(r"^(--force(-with-lease(=.*)?)?|-[a-zA-Z]*f[a-zA-Z]*)$", arg):
+            forced = True
         if arg.startswith("--repo="):
             remote = arg.split("=", 1)[1]
         elif arg in PUSH_VALUE_OPTS:
@@ -142,7 +146,7 @@ def check_push(cwd, args, branch):
     if not match:
         return
 
-    targets, refspecs, i = set(), positional[1:], 0
+    targets, refspecs, i = {}, positional[1:], 0
     while i < len(refspecs):
         if refspecs[i] == "tag":
             i += 2
@@ -151,15 +155,16 @@ def check_push(cwd, args, branch):
         if dst in ("HEAD", "@"):
             dst = branch
         if dst and not dst.startswith("refs/tags/"):
-            targets.add(re.sub(r"^refs/heads/", "", dst))
+            target = re.sub(r"^refs/heads/", "", dst)
+            targets[target] = targets.get(target, forced) or refspecs[i].startswith("+")
         i += 1
     if not refspecs:
         merge = git(cwd, "config", f"branch.{branch}.merge")
-        targets = {t for t in (branch, re.sub(r"^refs/heads/", "", merge)) if t}
+        targets = {t: forced for t in (branch, re.sub(r"^refs/heads/", "", merge)) if t}
         if not targets:
             block("no branch is checked out, so the push target is unclear. Name the branch.")
     for target in sorted(targets):
-        check_branch(match.group(1), match.group(2), target)
+        check_branch(match.group(1), match.group(2), target, targets[target])
 
 
 def scan(command, cwd, env):

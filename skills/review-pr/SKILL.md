@@ -9,7 +9,7 @@ Someone else's branch is read-only unless the user explicitly says to push: ever
 
 ## 1. Load the PR
 
-Read the description, the diff, and the existing review threads with `gh`. Check out the PR head in its own worktree.
+Note the head commit (`headRefOid`), then read the diff and the existing review threads with `gh`. Leave the description for step 3, so the findings come from the code. Check out that commit in its own worktree.
 
 ## 2. Review
 
@@ -31,7 +31,15 @@ Done when every changed file has been through both passes.
 
 ## 3. Filter
 
-Keep a finding when you confirmed it in the code, it sits on a line in the diff, and nobody has raised it yet. A structural finding also has to be worth the author's time in this PR; mention bigger redesigns to the user instead. Zero findings is a good result; report it as that.
+Keep a finding when you confirmed it in the code, it sits on a line in the diff, and nobody has raised it yet. A structural finding also has to be worth the author's time in this PR; mention bigger redesigns to the user instead.
+
+Now read the PR description and check every remaining finding against it:
+
+- **Intended, but untested**: ask for a test instead.
+- **Intended, tested and explained**: drop it.
+- **Contradicted by the author**: check the claim in the code, and drop only what the code disproves.
+
+Zero findings is a good result; report it as that.
 
 ## 4. Show the drafts
 
@@ -51,7 +59,9 @@ Comment voice, whatever tone the review skill asks for: lowercase, one or two li
 
 Post only the numbers the user picked, with any wording changes they made.
 
-Send one review through `gh api repos/{owner}/{repo}/pulls/{n}/reviews` with `event: COMMENT`, the `comments` array, and the `body` left out. An overall point goes inside the most relevant inline comment.
+First check that `headRefOid` is still the commit you reviewed. If it moved, recheck the picked findings against the new head, and show the user any that changed before posting.
+
+Send one review through `gh api repos/{owner}/{repo}/pulls/{n}/reviews` with `event: COMMENT`, `commit_id` set to the head you checked, the `comments` array, and the `body` left out. An overall point goes inside the most relevant inline comment.
 
 Posted comments are permanent: to reword one, show the user the new text and ask first.
 
