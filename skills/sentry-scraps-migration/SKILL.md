@@ -31,7 +31,8 @@ Done when every `styled()` call and legacy component in every touched file is ei
 - **Scraps gaps are solved in the feature's own directory**, for example `field.Base` around a primitive. If Scraps itself needs to change, propose a separate PR and ask first.
 - **Leave out `containerType="inline-size"`.** `OrganizationLayout` already makes page content a query container, so responsive props work without it. Add it only when a component must respond to a space narrower than the page, or renders outside that layout (modals, drawers, isolated specs) with no query container above it.
 - **Submit buttons stay enabled.** Validation on submit shows the error and focuses the field.
-- **Lint errors are fixed by restructuring**, for example a `data-test-id` plus `getByTestId`, with no suppression comments.
+- **Lint errors are fixed by restructuring the code**, with no suppression comments.
+- **Specs query what the user sees**: `getByRole` with a name first, then label or text. Don't add a `data-test-id` for a test. When a touched file has one, search for its uses; if only tests use it, switch them to a better query and remove it.
 - **Specs render the real component that owns the form**, rather than a test-only host that calls `useScrapsForm`.
 
 ## 4. Verify
