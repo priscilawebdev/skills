@@ -33,7 +33,7 @@ Done when every `styled()` call and legacy component in every touched file is ei
 - **Submit buttons stay enabled.** Validation on submit shows the error and focuses the field.
 - **Lint errors are fixed by restructuring the code**, with no suppression comments.
 - **Specs query what the user sees**: `getByRole` with a name first, then label or text. Don't add a `data-test-id` for a test. When a touched file has one, search for its uses; if only tests use it, switch them to a better query and remove it.
-- **Specs render the real component that owns the form**, rather than a test-only host that calls `useScrapsForm`.
+- **Don't call `useScrapsForm` in specs.** Render the real component that creates the form, and test its sections through that.
 
 ## 4. Verify
 
